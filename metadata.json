@@ -1,0 +1,6 @@
+{
+  "name": "HUILA EDUCA",
+  "description": "Plataforma digital de informação do ensino superior na província da Huíla, Angola. Instituições, cursos, vagas, propinas, acreditação INAAREES e localização.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
