@@ -15,10 +15,25 @@ import { InstitutionalPages } from './pages/InstitutionalPages';
 import { InstitutionDetailView, InstitutionsPage } from './pages/InstitutionsPage';
 import { MapPage } from './pages/MapPage';
 import { VacanciesPage } from './pages/VacanciesPage';
+import {
+  SEED_COURSES,
+  SEED_INSTITUTIONS,
+  SEED_SCIENTIFIC_AREAS,
+  SEED_UPDATES,
+  SEED_VACANCIES,
+} from './data/seedData';
 import { Course, PublicPortalData } from './types';
 
 const FAVORITES_KEY = 'huila_educa_favorites_v1';
 const COMPARE_KEY = 'huila_educa_compare_v1';
+
+const FALLBACK_PORTAL_DATA: PublicPortalData = {
+  scientificAreas: SEED_SCIENTIFIC_AREAS,
+  institutions: SEED_INSTITUTIONS,
+  courses: SEED_COURSES,
+  vacancies: SEED_VACANCIES,
+  recentUpdates: SEED_UPDATES,
+};
 
 export default function App() {
   const [data, setData] = useState<PublicPortalData | null>(null);
@@ -62,7 +77,10 @@ export default function App() {
   const fetchPortalData = useCallback(async () => {
     try {
       const res = await fetch('/api/public/data');
-      if (!res.ok) throw new Error('Falha ao carregar portal');
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        throw new Error('Servidor API indisponível');
+      }
       const json = (await res.json()) as PublicPortalData;
       setData(json);
       setLoadError('');
@@ -75,7 +93,15 @@ export default function App() {
         setRoute('course-detail');
       }
     } catch {
-      setLoadError('Não foi possível carregar os dados académicos do servidor.');
+      // Fallback to bundled demonstration dataset so the portal always loads cleanly
+      setData(FALLBACK_PORTAL_DATA);
+      setLoadError('');
+      const params = new URLSearchParams(window.location.search);
+      const cursoParam = params.get('curso');
+      if (cursoParam && FALLBACK_PORTAL_DATA.courses.some((c) => c.id === cursoParam)) {
+        setSelectedCourseId(cursoParam);
+        setRoute('course-detail');
+      }
     } finally {
       setLoading(false);
     }

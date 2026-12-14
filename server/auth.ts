@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { AdminRole } from '../src/types.js';
+import type { AdminRole } from '../src/types.ts';
 
 const SESSION_SECRET =
   process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16

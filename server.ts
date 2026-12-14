@@ -1,18 +1,18 @@
 import crypto from 'crypto';
 import dotenv from 'dotenv';
-import express, { NextFunction, Request, Response } from 'express';
+import express from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
 import {
   hashPassword,
   signSessionToken,
-  TokenPayload,
   verifyEnvPasscode,
   verifyPassword,
   verifySessionToken,
-} from './server/auth.js';
-import { loadDatabase, saveDatabase, toPublicUser } from './server/db.js';
-import {
+} from './server/auth.ts';
+import type { TokenPayload } from './server/auth.ts';
+import { loadDatabase, saveDatabase, toPublicUser } from './server/db.ts';
+import type {
   AdminRole,
   Course,
   InaccuracyReport,
@@ -20,7 +20,7 @@ import {
   UpdateHistoryEntry,
   ValidationStatus,
   VacancyAnnouncement,
-} from './src/types.js';
+} from './src/types.ts';
 
 dotenv.config();
 
@@ -96,7 +96,7 @@ function addUpdateLog(
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: '1mb' }));
 
@@ -877,6 +877,7 @@ async function startServer() {
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
